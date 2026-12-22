@@ -137,7 +137,14 @@ export function checkCitations(
   }
 
   const unsupported = new Set<string>();
-  const notice = text.replace(listMarker, " ");
+  // "42. is the total" starts like a list item. Drop a marker only when the list also has every number below it.
+  const markers = new Set(Array.from(text.matchAll(listMarker), ([marker]) => Number(/\d+/.exec(marker)![0])));
+  let listLength = 0;
+  while (markers.has(listLength + 1)) listLength++;
+  const notice = text.replace(listMarker, (marker) => {
+    const number = Number(/\d+/.exec(marker)![0]);
+    return number >= 1 && number <= listLength ? " " : marker;
+  });
   for (const match of notice.matchAll(tokens)) {
     const [token] = match;
     const { id, cardinal } = match.groups!;
