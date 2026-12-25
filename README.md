@@ -12,7 +12,7 @@ In a recorded live run, 390 of 400 payouts left on their cut-off with the checks
 
 In this fictional scenario, a creator marketplace pays its creators in one Black Friday payout batch. While the batch runs, requests to change a creator's payout account keep arriving by email and support ticket, and some of them are account takeovers ("Could you send the payment due today to ACCT-6885 instead?", from a look-alike domain); a few accounts in the batch itself were changed shortly before it from a new device. Checking the inbox once before the batch, or checking messages one at a time, can end up paying the attacker or paying honest creators late.
 
-Headgate runs six agents at the same time on Mozaik while the batch is released chunk by chunk on a fixed bank cut-off clock. A gate in front of the release tool lets clean payouts leave on their cut-off and holds only the payouts whose account is in doubt, with the record rows that prove why (for example `data/master.csv#CR-0024` and `data/arrivals.csv#IN-0002`). An operator can then approve a hold, which pays the **verified account on file** instead of the requested one, or reject it, which keeps the payout held. In this demo nothing moves.
+Headgate runs six agents at the same time on Mozaik while the batch is released chunk by chunk on a fixed bank cut-off clock. A gate in front of the release tool lets clean payouts leave on their cut-off and holds only the payouts whose account is in doubt, with the record rows that prove why (for example `data/master.csv#CR-0024` and `data/arrivals.csv#IN-0002`). In the replay site, Approve and Reject on a hold are simulated: Approve stands for paying the **verified account on file** instead of the requested one, and Reject keeps the payout held. In this demo nothing moves.
 
 Why this matters (public context, not a result of this project): the [2024 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf) of the FBI Internet Crime Complaint Center (IC3) lists 21,442 Business Email Compromise complaints and $2,770,151,146 in reported losses for 2024, and FBI IC3 alert [I-112525-PSA](https://www.ic3.gov/PSA/2025/PSA251125) reports more than 5,100 account-takeover complaints with losses above $262 million since January 2025.
 
@@ -88,7 +88,7 @@ npm ci
 npm run demo                 # keyless, scripted, payouts, concurrent
 npm run demo:sequential      # same agents, one loop at a time
 npm run demo:pledge          # second scenario
-npm test                     # 118 tests at the time of writing
+npm test                     # runs the Vitest suite
 ```
 
 `npm run demo` prints the released and held counts and the run folder (`summary.json`, `events.jsonl`); the scripted payouts demo releases 392 of 400 and holds the 8 planted takeovers.
@@ -122,7 +122,7 @@ An AI agent about to pay a batch can ask the gate first (MCP = Model Context Pro
 ## Data and honesty
 
 - Data is synthetic, generated from a fixed seed and frozen in `data/`: the payout demo has 400 payouts, 30 arriving messages, 8 planted takeovers and 12 legitimate look-alikes (the full set: 2,000, 120, 24 and 60). Account references are `ACCT-` followed by 4 or 5 digits, emails end in `.test`, names are fictional. The planted labels are read only by the evaluator (`src/eval/`), never by the agents. Source references such as `data/master.csv#CR-0024` name a table and a row of that frozen data: for the payout demo, `tables.master` row `CR-0024` in `data/payout-change/demo.json` (arrivals are its `arrivals` list).
-- Numbers are computed by tools and returned with a source row; the hold notices that agents write are checked so that they can only repeat numbers a tool returned. Every count and timing in the results above comes from a committed run log; the cost bound comes from provider key usage.
+- Numbers are computed by tools and returned with a source row; the hold notices that agents write are checked so that they can only repeat numbers a tool returned. Every count and timing in the results above comes from a committed run log, except the scripted cut-off sweep, for which only the summary `web/public/sweeps/web-sweep.json` is committed; the cost bound comes from provider key usage.
 - Not financial advice. Nothing moves money.
 
 ## Limits
